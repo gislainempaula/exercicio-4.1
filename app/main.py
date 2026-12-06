@@ -4,7 +4,7 @@ Contrato: tutorial_4.1.md, seção 3. Armazenamento em memória — zera ao
 reiniciar o processo, de propósito (o autograder conta com store vazio).
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI(title="API de Tarefas (TODO list)", version="1.0.0")
@@ -16,6 +16,13 @@ _proximo_id = 1
 
 class TarefaIn(BaseModel):
     titulo: str
+
+
+def _buscar_ou_404(tarefa_id: int) -> dict:
+    tarefa = _tarefas.get(tarefa_id)
+    if tarefa is None:
+        raise HTTPException(status_code=404, detail="Tarefa não encontrada")
+    return tarefa
 
 
 @app.get("/health")
@@ -30,3 +37,13 @@ def criar(tarefa: TarefaIn):
     _tarefas[_proximo_id] = nova
     _proximo_id += 1
     return nova
+
+
+@app.get("/tarefas")
+def listar():
+    return list(_tarefas.values())
+
+
+@app.get("/tarefas/{tarefa_id}")
+def obter(tarefa_id: int):
+    return _buscar_ou_404(tarefa_id)
