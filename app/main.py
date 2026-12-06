@@ -18,6 +18,11 @@ class TarefaIn(BaseModel):
     titulo: str
 
 
+class TarefaUpdate(BaseModel):
+    titulo: str
+    concluida: bool
+
+
 def _buscar_ou_404(tarefa_id: int) -> dict:
     tarefa = _tarefas.get(tarefa_id)
     if tarefa is None:
@@ -47,3 +52,11 @@ def listar():
 @app.get("/tarefas/{tarefa_id}")
 def obter(tarefa_id: int):
     return _buscar_ou_404(tarefa_id)
+
+
+@app.put("/tarefas/{tarefa_id}")
+def atualizar(tarefa_id: int, dados: TarefaUpdate):
+    tarefa = _buscar_ou_404(tarefa_id)
+    tarefa["titulo"] = dados.titulo
+    tarefa["concluida"] = dados.concluida
+    return tarefa
